@@ -1,0 +1,727 @@
+@import "tailwindcss";
+
+/* ----------------------------------------------------------------------- */
+/* Design tokens — palette (POLISH §1 + this-pass art-direction tuning).   */
+/* Tuned for cinematic premium feel: felt lifts slightly, walnut deepens,  */
+/* brass values held constant for predictable inlay work.                  */
+/* ----------------------------------------------------------------------- */
+
+@theme {
+  /* Walnut */
+  --color-walnut-warm: #5c3422;
+  --color-walnut-mid: #3e2013;
+  --color-walnut-deep: #281207;
+  --color-walnut-shadow: #100702;
+
+  /* Felt — lifted bright stop for more lit presence */
+  --color-felt-bright: #365e3d;
+  --color-felt: #213d28;
+  --color-felt-deep: #14271a;
+  --color-felt-shadow: #07120a;
+
+  /* Brass */
+  --color-brass-hi: #f5d98a;
+  --color-brass: #d4b06a;
+  --color-brass-mid: #b8862b;
+  --color-brass-deep: #8a6a2a;
+  --color-brass-shadow: #4a3a18;
+
+  /* Paper / ink / chip — unchanged */
+  --color-paper: #f8efd8;
+  --color-paper-edge: #c4b48a;
+  --color-paper-shadow: #6b5a3a;
+  --color-chip-red: #c8323d;
+  --color-chip-blue: #2b5db8;
+  --color-ink: #f5ead3;
+  --color-ink-dim: #c9b893;
+  --color-ink-faint: #8a7a5c;
+
+  /* Three-tier type system. */
+  --font-display: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-italic: var(--font-playfair), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+/* Raw CSS custom properties (mirror @theme) — used inside arbitrary
+   utilities and box-shadow recipes where @theme tokens can't be referenced
+   directly. */
+:root {
+  --walnut-warm: #5c3422;
+  --walnut-mid: #3e2013;
+  --walnut-deep: #281207;
+  --walnut-shadow: #100702;
+  --felt-bright: #365e3d;
+  --felt: #213d28;
+  --felt-deep: #14271a;
+  --felt-shadow: #07120a;
+  --brass-hi: #f5d98a;
+  --brass: #d4b06a;
+  --brass-mid: #b8862b;
+  --brass-deep: #8a6a2a;
+  --brass-shadow: #4a3a18;
+  --paper: #f8efd8;
+  --paper-edge: #c4b48a;
+  --paper-shadow: #6b5a3a;
+  --chip-red: #c8323d;
+  --chip-blue: #2b5db8;
+  --ink: #f5ead3;
+  --ink-dim: #c9b893;
+  --ink-faint: #8a7a5c;
+}
+
+/* ----------------------------------------------------------------------- */
+/* Body — wood-grain tabletop + cinematic lighting (tightened spotlight,   */
+/* second narrow hot-spot, deeper edge vignette, warmer rim from below).   */
+/* ----------------------------------------------------------------------- */
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  color: var(--ink);
+  background-color: var(--walnut-deep);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  position: relative;
+  background-image:
+    /* Narrow focused hot-spot (cinematic lamp). */
+    radial-gradient(ellipse 25% 15% at 50% 0%, rgba(255, 240, 200, 0.10), transparent 70%),
+    /* Main warm spotlight overhead. */
+    radial-gradient(ellipse 50% 35% at 50% 0%, rgba(245, 217, 138, 0.12), transparent 70%),
+    /* Warm rim glow from below. */
+    radial-gradient(ellipse 70% 50% at 50% 110%, rgba(106, 58, 36, 0.45), transparent 70%),
+    /* Procedural wood grain. */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.18  0 0 0 0 0.10  0 0 0 0.45 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>"),
+    linear-gradient(180deg, var(--walnut-warm) 0%, var(--walnut-mid) 50%, var(--walnut-deep) 100%);
+  background-size: auto, auto, auto, 240px 240px, 100% 100%;
+}
+
+/* Deeper edge vignette — pulls eyes to the centred composition. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 95% 95% at 50% 50%, transparent 55%, rgba(0,0,0,0.65) 100%);
+  z-index: 1;
+}
+
+/* ----------------------------------------------------------------------- */
+/* Surface utilities — wood, felt, brass. Multi-layer texture + gradient.  */
+/* Noise opacity reduced slightly (was muting saturation); added a faint   */
+/* single-source light overlay on wood surfaces.                           */
+/* ----------------------------------------------------------------------- */
+
+.surface-walnut {
+  background-image:
+    /* Single-source light gradient — implies lamp above-left. */
+    linear-gradient(135deg, rgba(255,235,180,0.05), transparent 55%),
+    /* Spot highlight at top-left for warm bloom. */
+    radial-gradient(ellipse 60% 80% at 25% -10%, rgba(245, 217, 138, 0.14), transparent 65%),
+    /* Wood grain — thin diagonal stripes. */
+    repeating-linear-gradient(2deg, rgba(0,0,0,0.05) 0 1px, transparent 1px 6px),
+    /* Procedural grain noise. */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='2' seed='2'/><feColorMatrix values='0 0 0 0 0.30  0 0 0 0 0.15  0 0 0 0 0.08  0 0 0 0.45 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>"),
+    linear-gradient(180deg, var(--walnut-warm) 0%, var(--walnut-mid) 55%, var(--walnut-deep) 100%);
+  background-size: auto, auto, auto, 220px 220px, 100% 100%;
+}
+
+/* Photographic-grain variant of .surface-walnut — scoped to the in-game
+   outer plate (GameStage). Swaps the procedural SVG noise + diagonal
+   stripes for a real walnut photograph; keeps the overhead lamp highlight
+   and the walnut color gradient as the base so the design tokens still
+   drive the hue. Other walnut surfaces (overlays, dashboard, plaques)
+   stay on .surface-walnut. */
+.surface-walnut-frame {
+  background-image:
+    /* Top-most layer: soft warm-tan wash to soften the photo's contrast
+       and dramatic grain. Sits in the walnut color family so it reads as
+       a gentler wood, not a tinted overlay. Tune the alpha (currently
+       0.20) up for more softening or down for less. */
+    linear-gradient(rgba(220, 180, 130, 0.28), rgba(220, 180, 130, 0.28)),
+    /* Single-source light gradient — implies lamp above-left. */
+    linear-gradient(135deg, rgba(255,235,180,0.06), transparent 55%),
+    /* Spot highlight at top-left for warm bloom. */
+    radial-gradient(ellipse 60% 80% at 25% -10%, rgba(245, 217, 138, 0.16), transparent 65%),
+    /* Photographic walnut grain. Bump ?v= when you replace the file
+       to force browsers + intermediaries to refetch. */
+    url("/textures/medium walnut wood_outer frame.png?v=1"),
+    /* Walnut color base — backstop for any transparent edges. */
+    linear-gradient(180deg, var(--walnut-warm) 0%, var(--walnut-mid) 55%, var(--walnut-deep) 100%);
+  background-size: auto, auto, auto, cover, 100% 100%;
+  background-position: center, center, center, center, center;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  /* All `normal` — alpha on the top wash does the softening; no blend
+     math needed. (Previous `multiply` on the photo was darkening the
+     lighter medium-walnut texture against the dark base — fixed earlier.) */
+  background-blend-mode: normal, normal, normal, normal, normal;
+}
+
+.surface-felt {
+  background-image:
+    /* Lit-from-above spot. */
+    radial-gradient(ellipse 50% 40% at 50% 25%, rgba(255, 240, 200, 0.12), transparent 70%),
+    /* Subtle brass-tint warmth. */
+    radial-gradient(ellipse 60% 50% at 50% 30%, rgba(245, 217, 138, 0.08), transparent 70%),
+    /* Deep shadow at bottom of well. */
+    radial-gradient(ellipse 80% 60% at 50% 110%, rgba(0,0,0,0.5), transparent 70%),
+    /* Felt fuzz noise. */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='9'/><feColorMatrix values='0 0 0 0 0.10  0 0 0 0 0.18  0 0 0 0 0.13  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.32'/></svg>"),
+    linear-gradient(180deg, var(--felt-bright) 0%, var(--felt) 55%, var(--felt-deep) 100%);
+  background-size: auto, auto, auto, 160px 160px, 100% 100%;
+}
+
+
+/* Clean procedural brass — stylized game-UI metal, not photographed.
+   Layers top-to-bottom: top-edge highlight + subtle radial bloom +
+   bottom-edge soft shadow + very faint brushed micro-noise + 4-stop
+   antique brass gradient. The photographic brushed-brass PNG that
+   previously layered here was dropped because it read as "gold-painted
+   wood" and competed with the typography it carries. */
+.surface-brass {
+  background-image:
+    /* Top-edge highlight — soft horizontal band catching ambient light. */
+    linear-gradient(180deg, rgba(255, 235, 200, 0.32) 0%, transparent 22%),
+    /* Subtle radial bloom near upper-center — implies a curved surface. */
+    radial-gradient(ellipse 80% 50% at 50% 22%, rgba(255, 230, 185, 0.10) 0%, transparent 60%),
+    /* Bottom edge soft shadow — thin darker band suggesting a rolled edge. */
+    linear-gradient(180deg, transparent 78%, rgba(70, 45, 16, 0.22) 100%),
+    /* Very faint brushed noise — anisotropic, smooth (1 octave), 7% alpha.
+       Reads as material micro-grain, never as scratches. */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='40'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.04 1.4' numOctaves='1' seed='5'/><feColorMatrix values='0 0 0 0 0.96  0 0 0 0 0.80  0 0 0 0 0.48  0 0 0 0.07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    /* 4-stop antique brass base — stops at --brass-deep (not --brass-shadow)
+       to avoid the muddy-brown bottom of the previous 5-stop. */
+    linear-gradient(180deg, var(--brass-hi) 0%, var(--brass) 38%, var(--brass-mid) 78%, var(--brass-deep) 100%);
+  background-size: auto, auto, auto, 220px 40px, 100% 100%;
+}
+
+/* Tarnished variant — chip avatars on score rails. Same clean procedural
+   philosophy as .surface-brass, against a darker antique palette so the
+   white initial inside ("B" / "Y") still pops. */
+.surface-brass-dark {
+  background-image:
+    /* Softer top highlight — darker surface catches less light. */
+    linear-gradient(180deg, rgba(255, 230, 195, 0.18) 0%, transparent 22%),
+    /* Subtle radial bloom. */
+    radial-gradient(ellipse 80% 50% at 50% 22%, rgba(255, 220, 175, 0.07) 0%, transparent 60%),
+    /* Bottom edge shadow — slightly heavier than .surface-brass. */
+    linear-gradient(180deg, transparent 75%, rgba(40, 25, 8, 0.30) 100%),
+    /* Same low-noise micro-grain, tuned to the darker palette. */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='40'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.04 1.4' numOctaves='1' seed='6'/><feColorMatrix values='0 0 0 0 0.70  0 0 0 0 0.55  0 0 0 0 0.25  0 0 0 0.07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    /* 3-stop tarnished base. */
+    linear-gradient(180deg, var(--brass-mid) 0%, var(--brass-deep) 55%, var(--brass-shadow) 100%);
+  background-size: auto, auto, auto, 220px 40px, 100% 100%;
+}
+
+/* ----------------------------------------------------------------------- */
+/* Frame & edge recipes — multi-layer carved into the wood.                */
+/* ----------------------------------------------------------------------- */
+
+/* The signature heavy frame — used by the outer walnut plate.
+   Wood lip + brass inlay band + inner well shadow + warm drop shadow. */
+.inset-brass-frame {
+  box-shadow:
+    /* Outer warm drop shadow (2-stop). */
+    0 18px 32px -10px rgba(0,0,0,0.70),
+    0 6px 12px -4px rgba(0,0,0,0.50),
+    /* Wood lip — top highlight + bottom shadow. */
+    inset 0 1px 0 rgba(255,235,180,0.20),
+    inset 0 -1px 0 rgba(0,0,0,0.60),
+    /* Brass inlay band — outer-to-inner: brass / dark / brass / dark. */
+    inset 0 0 0 1px rgba(245,217,138,0.65),
+    inset 0 0 0 3px rgba(10,6,4,0.85),
+    inset 0 0 0 4px rgba(212,176,106,0.70),
+    inset 0 0 0 6px rgba(10,6,4,0.40),
+    /* Inner well shadow — top + bottom for recessed feel. */
+    inset 0 -36px 64px -16px rgba(0,0,0,0.65),
+    inset 0 24px 48px -16px rgba(0,0,0,0.40);
+}
+
+/* The smaller-scale variant — used by the felt well inside the plate. */
+.inset-felt-well {
+  box-shadow:
+    /* Tight wood lip around the well. */
+    inset 0 1px 0 rgba(255,235,180,0.12),
+    inset 0 -1px 0 rgba(0,0,0,0.55),
+    /* Single brass inlay ring. */
+    inset 0 0 0 1px rgba(245,217,138,0.50),
+    inset 0 0 0 2px rgba(10,6,4,0.80),
+    inset 0 0 0 3px rgba(212,176,106,0.55),
+    /* Deep inner well shadow. */
+    inset 0 28px 48px -16px rgba(0,0,0,0.55),
+    inset 0 -28px 56px -16px rgba(0,0,0,0.60),
+    /* Subtle outer drop. */
+    0 4px 10px -4px rgba(0,0,0,0.45);
+}
+
+/* Light-weight brass ring — chips, mini plaques. */
+.inset-brass-edge {
+  box-shadow:
+    0 0 0 1px rgba(245,217,138,0.55),
+    inset 0 1px 0 rgba(245,217,138,0.40),
+    inset 0 -1px 0 rgba(0,0,0,0.50);
+}
+
+/* A sharper top highlight band on brass — lamp-lit edge. */
+.brass-lit-edge {
+  position: relative;
+}
+.brass-lit-edge::before {
+  content: "";
+  position: absolute;
+  inset: 1px 1px auto 1px;
+  height: 38%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.30) 0%, rgba(255,235,180,0.10) 35%, transparent 100%);
+  border-radius: inherit;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+/* ----------------------------------------------------------------------- */
+/* Elevation system — consistent light-from-upper-left across the app.     */
+/* ----------------------------------------------------------------------- */
+
+.elevation-low {
+  box-shadow:
+    0 1px 0 rgba(0,0,0,0.35),
+    0 4px 10px -3px rgba(0,0,0,0.50);
+}
+
+.elevation-mid {
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.06),
+    0 2px 0 rgba(0,0,0,0.40),
+    0 10px 20px -6px rgba(0,0,0,0.60);
+}
+
+.elevation-high {
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    0 4px 0 rgba(0,0,0,0.40),
+    0 18px 36px -10px rgba(0,0,0,0.70);
+}
+
+.tabletop-shadow {
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    0 2px 0 rgba(0,0,0,0.40),
+    0 8px 16px -4px rgba(0,0,0,0.55);
+}
+
+.tabletop-shadow-lifted {
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    0 4px 0 rgba(0,0,0,0.40),
+    0 18px 32px -6px rgba(245,217,138,0.42);
+}
+
+/* Soft warm glow for active items (turn rail, selected card, scoring flash). */
+.glow-warm {
+  box-shadow:
+    0 0 24px -4px rgba(245,217,138,0.45),
+    0 0 48px -12px rgba(255,200,120,0.30);
+}
+
+/* ----------------------------------------------------------------------- */
+/* Text recipes.                                                            */
+/* ----------------------------------------------------------------------- */
+
+.text-engraved {
+  text-shadow:
+    0 1px 0 rgba(245,217,138,0.30),
+    0 -1px 0 rgba(0,0,0,0.60);
+}
+
+.text-engraved-light {
+  text-shadow:
+    0 1px 0 rgba(0,0,0,0.65),
+    0 -1px 0 rgba(245,217,138,0.14);
+}
+
+/* Stronger raised-letter recipe for small uppercase chrome on wood —
+   used by the HeaderStrip's "HAND N · VS BRASS" pill. Letters appear
+   physically raised off the wood surface:
+   - hard 1.5px dark drop = the shadow the letter casts below itself
+   - 2px soft drop = ambient occlusion under the raised edge
+   - tiny warm top highlight = overhead light catching the lifted top */
+.text-raised-wood {
+  text-shadow:
+    0 1.5px 0 rgba(0, 0, 0, 0.65),
+    0 2px 2px rgba(0, 0, 0, 0.45),
+    0 -0.5px 0 rgba(255, 235, 200, 0.28);
+}
+
+/* ----------------------------------------------------------------------- */
+/* Type scale — single source of truth. Surfaces compose from these.       */
+/* ----------------------------------------------------------------------- */
+
+/* Cormorant 700, big numerals — scoring totals, win headline. */
+.type-hero {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 56px;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.type-hero-lg {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 64px;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Playfair italic 500 — surface prompts, turn label flourishes. */
+.type-prompt {
+  font-family: var(--font-italic);
+  font-weight: 500;
+  font-style: italic;
+  font-size: 18px;
+  line-height: 1.25;
+  letter-spacing: 0.005em;
+}
+
+.type-prompt-sm {
+  font-family: var(--font-italic);
+  font-weight: 500;
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+/* Cormorant 600 small-caps — player names. */
+.type-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  font-variant: small-caps;
+}
+
+/* Cormorant 700 tabular — score numerals on rails. */
+.type-score {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Inter 600 uppercase — action button labels. Felt premium and intentional. */
+.type-action {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Inter 600 micro-labels (PILE TOTAL, START, FINISH, phase chip). */
+.type-micro {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  /* Universal soft dark halo — keeps micro-labels readable on any
+     tabletop surface (felt color, wood plate, brass plaque). Soft blur
+     anchors each glyph; the 1px hard drop pins it. Only adds contrast,
+     never subtracts, so brass-on-brass uses are unaffected. */
+  text-shadow:
+    0 0 4px rgba(0, 0, 0, 0.55),
+    0 1px 1.5px rgba(0, 0, 0, 0.70);
+}
+
+.type-micro-sm {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  /* Same universal halo as .type-micro. */
+  text-shadow:
+    0 0 4px rgba(0, 0, 0, 0.55),
+    0 1px 1.5px rgba(0, 0, 0, 0.70);
+}
+
+/* Override: disable the universal micro-label halo when the label sits
+   inside a brass plaque. Dark text on bright brass already has high
+   contrast; the halo creates a soft dark cloud around each glyph that
+   reads as blurry. The override is automatic — any descendant micro-label
+   of a brass surface gets crisp edges, no per-component opt-out needed.
+   Halo stays in place on felt and walnut surfaces (varied backgrounds
+   where the halo is the readability fix). */
+.surface-brass .type-micro,
+.surface-brass .type-micro-sm,
+.surface-brass-dark .type-micro,
+.surface-brass-dark .type-micro-sm {
+  text-shadow: none;
+}
+
+/* ----------------------------------------------------------------------- */
+/* Keyframes (POLISH §10). All honour prefers-reduced-motion.              */
+/* ----------------------------------------------------------------------- */
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.025); }
+}
+
+@keyframes ember-glow {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.12); }
+}
+
+@keyframes turn-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 195, 110, 0.75); opacity: 1; }
+  50%      { box-shadow: 0 0 0 8px rgba(245, 195, 110, 0); opacity: 0.85; }
+}
+
+@keyframes warm-bloom {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 0.75; }
+}
+
+/* Pacing layer — one-shot keyframes for dealing, playing, cutting, and scoring.
+   All registered with the reduced-motion and [data-pacing="instant"] kill switches below. */
+
+/* Cards travel from a single source point (deck stack at top-centre of
+   Stage) to their fanned slot. `--deal-source-x` is set per card by HandRow
+   so cards arc inward to a shared origin. Overshoot at 75% gives each card
+   a perceived landing weight. */
+@keyframes deal-in {
+  0%   { opacity: 0; transform: translate(var(--deal-source-x, 0px), -140px) scale(0.82) rotate(-6deg); }
+  55%  { opacity: 1; }
+  75%  { opacity: 1; transform: translate(0px, 2px) scale(1.05) rotate(0deg); }
+  100% { opacity: 1; transform: translate(0px, 0px) scale(1)    rotate(0deg); }
+}
+
+@keyframes card-enter {
+  0%   { opacity: 0; transform: translateY(-32px) scale(0.92) rotate(-3deg); }
+  70%  { opacity: 1; transform: translateY(2px)   scale(1.02) rotate(0);     }
+  100% { opacity: 1; transform: translateY(0)     scale(1)    rotate(0);     }
+}
+
+@keyframes cut-wiggle {
+  0%, 100% { transform: rotate(0)       translateY(0);  }
+  30%      { transform: rotate(-1.5deg) translateY(-1px); }
+  60%      { transform: rotate(1deg)    translateY(1px);  }
+}
+
+@keyframes cut-flip {
+  0%   { transform: rotateY(180deg); }
+  100% { transform: rotateY(0deg);   }
+}
+
+@keyframes score-hit {
+  0%   { opacity: 0;    transform: scale(0.6); }
+  40%  { opacity: 0.85; transform: scale(1.0); }
+  100% { opacity: 0;    transform: scale(2.4); }
+}
+
+@keyframes score-pop {
+  0%, 100% { transform: scale(1);    }
+  40%      { transform: scale(1.18); }
+}
+
+@keyframes history-slide-in {
+  0%   { opacity: 0; transform: translateY(-6px); }
+  100% { opacity: 1; transform: translateY(0);    }
+}
+
+/* Tiered celebration keyframes — feedback intensity hierarchy. */
+
+/* Single spark: emits from origin to (--spark-x, --spark-y). Pure CSS so a
+   12-element burst is essentially free. */
+@keyframes spark-fly {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  18%  { opacity: 1; transform: translate(calc(-50% + var(--spark-x, 0) * 0.3),
+                                          calc(-50% + var(--spark-y, 0) * 0.3)) scale(1.1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--spark-x, 0)),
+                                          calc(-50% + var(--spark-y, 0))) scale(0.5); }
+}
+
+/* Peg score-hit halo — medium (explosive jump 6-11). */
+@keyframes score-hit-medium {
+  0%   { opacity: 0;    transform: scale(0.6); }
+  35%  { opacity: 0.95; transform: scale(1.3); }
+  100% { opacity: 0;    transform: scale(3.4); }
+}
+
+/* Peg score-hit halo — large (legendary jump ≥12). */
+@keyframes score-hit-large {
+  0%   { opacity: 0;    transform: scale(0.7); }
+  30%  { opacity: 1;    transform: scale(1.6); }
+  100% { opacity: 0;    transform: scale(4.8); }
+}
+
+/* Score rail brass pulse — fires on big score jumps for that seat. */
+@keyframes brass-pulse-rail {
+  0%, 100% { opacity: 0; }
+  40%      { opacity: 0.55; }
+}
+
+/* Drumroll shimmer — pre-tick anticipation on big show totals. */
+@keyframes drumroll-shimmer {
+  0%   { opacity: 0;   transform: translateX(-100%); }
+  40%  { opacity: 0.7; }
+  100% { opacity: 0;   transform: translateX(100%);  }
+}
+
+.animate-spark-fly        { animation: spark-fly        1300ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-score-hit-md     { animation: score-hit-medium 1500ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-score-hit-lg     { animation: score-hit-large  1900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-brass-rail-pulse { animation: brass-pulse-rail 1500ms ease-out                     both; }
+.animate-drumroll-shimmer { animation: drumroll-shimmer 1100ms ease-out                     both; }
+
+[data-idle-hint="true"] {
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+.animate-ember {
+  animation: ember-glow 1.6s ease-in-out infinite;
+}
+
+.animate-turn-pulse {
+  animation: turn-pulse 2.4s ease-in-out infinite;
+}
+
+.animate-warm-bloom {
+  animation: warm-bloom 3.2s ease-in-out infinite;
+}
+
+.animate-card-enter {
+  animation: card-enter 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-cut-wiggle {
+  animation: cut-wiggle 450ms ease-in-out both;
+}
+
+.animate-cut-flip {
+  animation: cut-flip 600ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.animate-score-hit {
+  animation: score-hit 1300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-score-pop {
+  animation: score-pop 720ms ease-out both;
+}
+
+.animate-history-row {
+  animation: history-slide-in 420ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-idle-hint="true"],
+  .animate-ember,
+  .animate-turn-pulse,
+  .animate-warm-bloom,
+  .animate-card-enter,
+  .animate-cut-wiggle,
+  .animate-cut-flip,
+  .animate-score-hit,
+  .animate-score-pop,
+  .animate-history-row,
+  .animate-spark-fly,
+  .animate-score-hit-md,
+  .animate-score-hit-lg,
+  .animate-brass-rail-pulse,
+  .animate-drumroll-shimmer,
+  [data-deal-in] {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.001ms !important;
+  }
+}
+
+html[data-pacing="instant"] [data-idle-hint="true"],
+html[data-pacing="instant"] .animate-card-enter,
+html[data-pacing="instant"] .animate-cut-wiggle,
+html[data-pacing="instant"] .animate-cut-flip,
+html[data-pacing="instant"] .animate-score-hit,
+html[data-pacing="instant"] .animate-score-pop,
+html[data-pacing="instant"] .animate-history-row,
+html[data-pacing="instant"] .animate-spark-fly,
+html[data-pacing="instant"] .animate-score-hit-md,
+html[data-pacing="instant"] .animate-score-hit-lg,
+html[data-pacing="instant"] .animate-brass-rail-pulse,
+html[data-pacing="instant"] .animate-drumroll-shimmer,
+html[data-pacing="instant"] [data-deal-in] {
+  animation: none !important;
+}
+
+/* When a hero element is active (overlay open, scoring flash up), other UI
+   recedes slightly. Toggle via `data-recede="true"`. */
+[data-recede="true"] {
+  opacity: 0.86;
+  transition: opacity 220ms ease-out;
+}
+
+/* ----------------------------------------------------------------------- */
+/* Card states (POLISH §7).                                                */
+/* ----------------------------------------------------------------------- */
+
+.card-paper {
+  background-color: var(--paper);
+  background-image:
+    /* Subtle warm spot at top-left (lit edge). */
+    radial-gradient(ellipse 60% 50% at 25% -10%, rgba(255,235,180,0.40), transparent 60%),
+    /* Paper grain noise. */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='112'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' seed='5'/><feColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.36  0 0 0 0 0.21  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.55'/></svg>");
+  background-blend-mode: multiply, multiply;
+  box-shadow:
+    inset 0 0 0 1px rgba(196,180,138,0.60),
+    inset 0 1px 0 rgba(255,255,255,0.55),
+    0 2px 0 rgba(0,0,0,0.40),
+    0 10px 20px -5px rgba(0,0,0,0.60);
+}
+
+.card-back {
+  background:
+    radial-gradient(ellipse 80% 80% at 50% 50%, #851d22 0%, #3a0a0d 60%, #1a0205 100%);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='112'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 0.30  0 0 0 0 0.12  0 0 0 0 0.10  0 0 0 0.4 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.4'/></svg>"),
+    radial-gradient(ellipse 80% 80% at 50% 50%, #851d22 0%, #3a0a0d 60%, #1a0205 100%);
+  background-blend-mode: multiply, normal;
+  box-shadow:
+    inset 0 0 0 1px rgba(212,176,106,0.55),
+    inset 0 0 0 2px rgba(0,0,0,0.42),
+    inset 0 1px 0 rgba(255,235,180,0.10),
+    0 2px 0 rgba(0,0,0,0.40),
+    0 10px 20px -5px rgba(0,0,0,0.60);
+}
+
+/* ----------------------------------------------------------------------- */
+/* Decorative trim — wood divider strips, brass hairlines.                 */
+/* ----------------------------------------------------------------------- */
+
+/* Thin walnut divider with brass tips — used between zones inside the felt. */
+.wood-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(245,217,138,0.55) 6%,
+    rgba(212,176,106,0.55) 50%,
+    rgba(245,217,138,0.55) 94%,
+    transparent 100%
+  );
+  opacity: 0.5;
+}

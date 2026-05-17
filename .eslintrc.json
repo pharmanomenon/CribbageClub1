@@ -1,0 +1,66 @@
+{
+  "extends": "next/core-web-vitals",
+  "rules": {
+    "no-restricted-syntax": [
+      "error",
+      {
+        "selector": "CallExpression[callee.name='setTimeout']",
+        "message": "Bare setTimeout is forbidden in component code (CLAUDE.md INV-9). Use lib/scheduler.ts or an owning hook."
+      },
+      {
+        "selector": "CallExpression[callee.name='setInterval']",
+        "message": "Bare setInterval is forbidden in component code (CLAUDE.md INV-9). Use lib/scheduler.ts or an owning hook."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/engine/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["react", "react-dom", "next", "next/*", "framer-motion", "zustand"],
+                "message": "engine/ is pure (CLAUDE.md INV-1). No framework imports."
+              },
+              {
+                "group": ["@/state/*", "@/ui/*", "@/routes/*", "@/lib/*", "@/server/*"],
+                "message": "engine/ may not import outside itself (CLAUDE.md INV-1)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/state/**/*.ts", "src/state/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/ui/*", "@/routes/*"],
+                "message": "state/ may not import ui/ or routes/ (CLAUDE.md INV-5)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/lib/scheduler.ts", "src/state/LocalTransport.ts", "src/ui/hooks/*.ts", "src/ui/hooks/*.tsx", "src/ui/game/overlays/*.tsx"],
+      "rules": {
+        "no-restricted-syntax": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx"],
+      "rules": {
+        "no-restricted-syntax": "off"
+      }
+    }
+  ]
+}
